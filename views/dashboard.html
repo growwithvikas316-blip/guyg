@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Nova</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="dash-body">
+  <div class="bg"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <header class="topbar">
+    <a href="/" class="logo"><span class="logo-mark">N</span>Nova</a>
+    <nav class="navigation open-always">
+      <span class="hello" id="hello"></span>
+      <button class="btn-outline" id="logout">Logout</button>
+    </nav>
+  </header>
+
+  <main class="dash">
+    <section class="glass welcome">
+      <div>
+        <span class="pill">Dashboard</span>
+        <h1>Namaste, <span class="grad" id="uname">...</span> 👋</h1>
+        <p>Aap successfully login ho gaye ho. Yahan se apna account manage kar sakte ho.</p>
+      </div>
+      <div class="avatar" id="avatar">?</div>
+    </section>
+
+    <section class="grid">
+      <article class="glass card"><div class="ico">👤</div><h3>Profile</h3><p id="pEmail">—</p></article>
+      <article class="glass card"><div class="ico">📅</div><h3>Member since</h3><p id="pSince">—</p></article>
+      <article class="glass card"><div class="ico">🛡️</div><h3>Security</h3><p>Session active • httpOnly cookie</p></article>
+    </section>
+
+    <section class="glass activity">
+      <h2>Recent activity</h2>
+      <ul>
+        <li><i class="dot g"></i> Login successful <small id="now"></small></li>
+        <li><i class="dot y"></i> Profile setup pending</li>
+        <li><i class="dot r"></i> 2FA not enabled</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/assets/js/dashboard.js"></script>
+</body>
+</html>
