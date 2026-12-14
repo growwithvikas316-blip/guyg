@@ -1,31 +1,23 @@
-# Nova — Animated Login Website (Render ready)
+# Cool Login — Animated Bear Login Website (Render ready)
 
-UI base: [Public-UI-Elements](https://github.com/silasdev-ke/Public-UI-Elements) (Dark Animated Login & Register Form), upgraded with landing page, working backend auth aur dashboard.
+Base: [DawerRaza/Cool-Animate-Login](https://github.com/DawerRaza/Cool-Animate-Login) (Flutter app) ka Rive bear character,
+yahan **web version** me convert kiya gaya hai (Rive web runtime) + real backend auth + dashboard.
 
-## Features
-- Landing page + animated glass login/register popup
-- Real auth: bcrypt password hashing, JWT httpOnly cookie, rate limiting
-- Protected `/dashboard`, logout, "remember me"
-- Fully responsive
+## Bear kya karta hai
+- Email/name likhte waqt aankhon se text follow karta hai
+- Password focus par aankhein band (hands up)
+- Login success par celebrate, galat details par sad animation
 
 ## Local run
 ```bash
 npm install
-npm start
-# http://localhost:3000
+npm start      # http://localhost:3000
 ```
 
-## Render par deploy (free)
-1. Ye folder GitHub repo me push karo.
-2. render.com → **New +** → **Blueprint** (render.yaml auto-detect hoga) ya **Web Service**.
-   - Web Service use karo to: Build `npm install`, Start `npm start`
-   - Environment variable: `JWT_SECRET` = koi bhi lamba random string
-3. Deploy dabao — URL mil jayega.
+## Render par deploy
+1. Folder ko GitHub repo me push karo
+2. Render → New + → Blueprint (render.yaml) ya Web Service (Build: `npm install`, Start: `npm start`)
+3. Env var `JWT_SECRET` = lamba random string (Blueprint me auto-generate hota hai)
 
-> **Note:** Render free plan ka filesystem temporary hota hai — redeploy/restart par `data/users.json` reset ho sakta hai.
-> Permanent users chahiye to Render Disk (paid) lagao (`DATA_DIR=/var/data`) ya MongoDB/Postgres use karo.
-
-## Customize
-- Naam/branding: `public/index.html` me "Nova" replace karo
-- Colors: `public/assets/css/style.css` ke top ke `:root` variables
-- Background: `public/assets/imgs/bg.jpg`
+> Render free plan par filesystem temporary hota hai, restart par `data/users.json` reset ho sakta hai.
+> Permanent users ke liye Render Disk (`DATA_DIR=/var/data`) ya MongoDB/Postgres use karo.

@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: nova-login
+    name: bear-login
     runtime: node
     plan: free
     buildCommand: npm install

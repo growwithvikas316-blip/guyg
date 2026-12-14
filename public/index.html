@@ -3,150 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nova — Secure Access Portal</title>
-  <meta name="description" content="Nova: ek modern, animated login aur register portal.">
+  <title>Cool Login — Animated Bear</title>
+  <meta name="description" content="Ek cute animated bear wala login aur register page.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <div class="bg"></div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 
   <header class="topbar">
-    <a href="#home" class="logo"><span class="logo-mark">N</span>Nova</a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
-    <nav class="navigation" id="nav">
-      <a href="#home">Home</a>
-      <a href="#features">Features</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-      <button class="btn-outline btnLogin-popup" id="openAuth">Login</button>
-    </nav>
+    <a href="/" class="brand"><span class="brand-dot">🐻</span> Cool Login</a>
+    <a href="#" class="top-link" id="topLink">Need help?</a>
   </header>
 
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-text">
-        <span class="pill">✨ Fast • Secure • Beautiful</span>
-        <h1>Apna <span class="grad">digital space</span><br>ek hi login me.</h1>
-        <p>Nova ek modern portal hai jisme secure login, smooth animations aur clean dashboard milta hai — sab kuch responsive aur lightning fast.</p>
-        <div class="hero-cta">
-          <button class="btn-primary" id="heroRegister">Get Started Free</button>
-          <a href="#features" class="btn-ghost">Learn more →</a>
-        </div>
-        <div class="stats">
-          <div><b>10k+</b><span>Active users</span></div>
-          <div><b>99.9%</b><span>Uptime</span></div>
-          <div><b>24/7</b><span>Support</span></div>
-        </div>
-      </div>
-      <div class="hero-card glass tilt">
-        <div class="mock-row"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i></div>
-        <div class="mock-line w80"></div>
-        <div class="mock-line w60"></div>
-        <div class="mock-chart">
-          <span style="--h:40%"></span><span style="--h:65%"></span><span style="--h:50%"></span>
-          <span style="--h:85%"></span><span style="--h:60%"></span><span style="--h:95%"></span><span style="--h:75%"></span>
-        </div>
-        <div class="mock-badge">🔒 Encrypted session</div>
-      </div>
+  <main class="stage">
+    <section class="intro">
+      <span class="pill">✨ Animated • Secure • Fun</span>
+      <h1>Login karo,<br><span class="grad">bear dekhega</span> 👀</h1>
+      <p>Email likhte waqt bear aapko follow karta hai, password dalte hi aankhein band kar leta hai. Login success par khushi se jump karta hai — galat password par udaas ho jata hai.</p>
+      <ul class="points">
+        <li>🔐 bcrypt hashed passwords</li>
+        <li>🍪 httpOnly secure cookie session</li>
+        <li>📱 Mobile + desktop responsive</li>
+      </ul>
     </section>
 
-    <section class="features" id="features">
-      <h2>Kyun <span class="grad">Nova</span>?</h2>
-      <div class="grid">
-        <article class="glass card"><div class="ico">🔐</div><h3>Secure Auth</h3><p>Passwords bcrypt se hash hote hain aur session httpOnly cookie me rehta hai.</p></article>
-        <article class="glass card"><div class="ico">⚡</div><h3>Super Fast</h3><p>Light-weight code, no heavy frameworks. Page instantly load hota hai.</p></article>
-        <article class="glass card"><div class="ico">📱</div><h3>Fully Responsive</h3><p>Mobile, tablet ya desktop — har screen par perfect dikhta hai.</p></article>
+    <section class="card" id="card">
+      <div class="bear-wrap">
+        <canvas id="bear" width="600" height="440" aria-label="Animated bear"></canvas>
+        <div class="bear-fallback" id="bearFallback">🐻</div>
       </div>
-    </section>
 
-    <section class="about glass" id="about">
-      <h2>About</h2>
-      <p>Ye template ek animated login/register UI par based hai jisme real backend bhi hai. Isse apne project ke hisaab se customize karo — naam, colors, content sab badal sakte ho.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabLogin" role="tab" type="button">Login</button>
+        <button class="tab" id="tabRegister" role="tab" type="button">Register</button>
+        <span class="tab-ind" id="tabInd"></span>
+      </div>
+
+      <!-- LOGIN -->
+      <form id="loginForm" class="form show" novalidate>
+        <label class="field">
+          <span class="ico">✉️</span>
+          <input type="email" name="email" placeholder="Email" autocomplete="email" data-role="email" required>
+        </label>
+        <label class="field">
+          <span class="ico">🔒</span>
+          <input type="password" name="password" placeholder="Password" autocomplete="current-password" data-role="password" required>
+          <button type="button" class="eye" aria-label="Show password">👁️</button>
+        </label>
+        <div class="row">
+          <label class="check"><input type="checkbox" name="remember" checked><span></span>Remember me</label>
+          <a href="#" id="forgot">Forgot password?</a>
+        </div>
+        <p class="msg" id="loginMsg" role="alert"></p>
+        <button class="btn" type="submit"><span class="lbl">Login</span><span class="spin"></span></button>
+        <p class="swap">Account nahi hai? <a href="#" data-go="register">Register karo</a></p>
+      </form>
+
+      <!-- REGISTER -->
+      <form id="registerForm" class="form" novalidate>
+        <label class="field">
+          <span class="ico">🙂</span>
+          <input type="text" name="name" placeholder="Full name" autocomplete="name" data-role="email" required>
+        </label>
+        <label class="field">
+          <span class="ico">✉️</span>
+          <input type="email" name="email" placeholder="Email" autocomplete="email" data-role="email" required>
+        </label>
+        <label class="field">
+          <span class="ico">🔒</span>
+          <input type="password" name="password" placeholder="Password (min 8)" autocomplete="new-password" data-role="password" required>
+          <button type="button" class="eye" aria-label="Show password">👁️</button>
+        </label>
+        <div class="row">
+          <label class="check"><input type="checkbox" name="terms"><span></span>Main terms &amp; conditions maanta hu</label>
+        </div>
+        <p class="msg" id="registerMsg" role="alert"></p>
+        <button class="btn" type="submit"><span class="lbl">Create account</span><span class="spin"></span></button>
+        <p class="swap">Pehle se account hai? <a href="#" data-go="login">Login karo</a></p>
+      </form>
     </section>
   </main>
 
-  <footer id="contact">
-    <p>© <span id="year"></span> Nova. Made with ❤️ — <a href="mailto:hello@example.com">hello@example.com</a></p>
-  </footer>
-
-  <!-- AUTH MODAL -->
-  <div class="overlay" id="overlay" aria-hidden="true">
-    <div class="wrapper glass" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-      <button class="icon-close" id="closeAuth" aria-label="Close"><ion-icon name="close-outline"></ion-icon></button>
-
-      <!-- LOGIN -->
-      <div class="form-box login show" id="loginBox">
-        <div class="auth-head">
-          <div class="logo-mark big">N</div>
-          <h2 id="authTitle">Welcome back</h2>
-          <p>Apne account me login karo</p>
-        </div>
-        <form id="loginForm" novalidate>
-          <div class="input-box">
-            <span class="icon"><ion-icon name="mail-outline"></ion-icon></span>
-            <input type="email" name="email" placeholder=" " autocomplete="email" required>
-            <label>Email</label>
-          </div>
-          <div class="input-box">
-            <span class="icon toggle-pass" title="Show / hide"><ion-icon name="eye-outline"></ion-icon></span>
-            <input type="password" name="password" placeholder=" " autocomplete="current-password" required>
-            <label>Password</label>
-          </div>
-          <div class="remember-forgot">
-            <label class="check"><input type="checkbox" name="remember" checked><span></span>Remember me</label>
-            <a href="#" id="forgot">Forgot password?</a>
-          </div>
-          <p class="form-error" id="loginError" role="alert"></p>
-          <button type="submit" class="btn-primary full"><span class="btn-label">Login</span><span class="spinner"></span></button>
-          <p class="switch">Account nahi hai? <a href="#" id="toRegister">Register</a></p>
-        </form>
-      </div>
-
-      <!-- REGISTER -->
-      <div class="form-box register" id="registerBox">
-        <div class="auth-head">
-          <div class="logo-mark big">N</div>
-          <h2>Create account</h2>
-          <p>Free me join karo — 30 seconds lagte hain</p>
-        </div>
-        <form id="registerForm" novalidate>
-          <div class="input-box">
-            <span class="icon"><ion-icon name="person-outline"></ion-icon></span>
-            <input type="text" name="name" placeholder=" " autocomplete="name" required>
-            <label>Full name</label>
-          </div>
-          <div class="input-box">
-            <span class="icon"><ion-icon name="mail-outline"></ion-icon></span>
-            <input type="email" name="email" placeholder=" " autocomplete="email" required>
-            <label>Email</label>
-          </div>
-          <div class="input-box">
-            <span class="icon toggle-pass" title="Show / hide"><ion-icon name="eye-outline"></ion-icon></span>
-            <input type="password" name="password" id="regPass" placeholder=" " autocomplete="new-password" required>
-            <label>Password (min 8)</label>
-          </div>
-          <div class="strength" id="strength"><span></span><span></span><span></span><span></span><em id="strengthText"></em></div>
-          <div class="remember-forgot">
-            <label class="check"><input type="checkbox" name="terms" required><span></span>Main terms &amp; conditions se agree hu</label>
-          </div>
-          <p class="form-error" id="registerError" role="alert"></p>
-          <button type="submit" class="btn-primary full"><span class="btn-label">Register</span><span class="spinner"></span></button>
-          <p class="switch">Pehle se account hai? <a href="#" id="toLogin">Login</a></p>
-        </form>
-      </div>
-    </div>
-  </div>
-
+  <footer>© <span id="year"></span> Cool Login • Bear animation: Rive community</footer>
   <div class="toast" id="toast"></div>
 
+  <script src="vendor/rive.js"></script>
   <script src="assets/js/app.js"></script>
-  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 </body>
 </html>

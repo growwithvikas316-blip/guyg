@@ -1,13 +1,15 @@
 {
-  "name": "nova-login",
+  "name": "bear-login",
   "version": "1.0.0",
-  "description": "Animated login & register website with working auth, ready for Render",
+  "description": "Cool animated bear login website with working auth, ready for Render",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",

@@ -1,157 +1,163 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-
-  const overlay = $('#overlay');
-  const loginBox = $('#loginBox');
-  const registerBox = $('#registerBox');
-  const openBtn = $('#openAuth');
-  let loggedIn = false;
-
   $('#year').textContent = new Date().getFullYear();
 
   // ---------- toast ----------
   const toastEl = $('#toast');
-  let toastTimer;
+  let tt;
   function toast(msg, type = 'ok') {
     toastEl.textContent = msg;
     toastEl.className = 'toast show ' + type;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (toastEl.className = 'toast'), 3200);
+    clearTimeout(tt);
+    tt = setTimeout(() => (toastEl.className = 'toast'), 3200);
   }
 
-  // ---------- modal ----------
-  function showForm(which, fromLeft) {
-    const target = which === 'register' ? registerBox : loginBox;
-    const other = which === 'register' ? loginBox : registerBox;
-    other.classList.remove('show', 'from-left');
-    target.classList.toggle('from-left', !!fromLeft);
-    target.classList.add('show');
-    $$('.form-error').forEach((e) => (e.textContent = ''));
-    $$('.input-box.invalid').forEach((e) => e.classList.remove('invalid'));
-    setTimeout(() => $('input', target).focus(), 250);
-  }
-  function openAuth(which = 'login') {
-    if (loggedIn) return (location.href = '/dashboard');
-    showForm(which);
-    overlay.classList.add('open');
-    overlay.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeAuth() {
-    overlay.classList.remove('open');
-    overlay.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+  // ---------- Rive bear ----------
+  const inputs = {};
+  const SM = 'Login Machine';
+  const setBool = (n, v) => { if (inputs[n]) inputs[n].value = v; };
+  const setNum = (n, v) => { if (inputs[n]) inputs[n].value = v; };
+  const fire = (n) => { if (inputs[n]) inputs[n].fire(); };
+
+  try {
+    if (!window.rive) throw new Error('rive runtime missing');
+    window.rive.RuntimeLoader.setWasmUrl('/vendor/rive.wasm');
+    const r = new window.rive.Rive({
+      src: '/assets/bear.riv',
+      canvas: $('#bear'),
+      autoplay: true,
+      stateMachines: SM,
+      onLoad: () => {
+        r.resizeDrawingSurfaceToCanvas();
+        (r.stateMachineInputs(SM) || []).forEach((i) => (inputs[i.name] = i));
+        $('#bearFallback').classList.add('hide');
+      },
+    });
+    window.addEventListener('resize', () => r.resizeDrawingSurfaceToCanvas());
+  } catch (e) {
+    console.warn('Bear animation load nahi hua:', e);
   }
 
-  openBtn.addEventListener('click', () => openAuth('login'));
-  $('#heroRegister').addEventListener('click', () => openAuth('register'));
-  $('#closeAuth').addEventListener('click', closeAuth);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeAuth(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAuth(); });
-  $('#toRegister').addEventListener('click', (e) => { e.preventDefault(); showForm('register'); });
-  $('#toLogin').addEventListener('click', (e) => { e.preventDefault(); showForm('login', true); });
-  $('#forgot').addEventListener('click', (e) => { e.preventDefault(); toast('Forgot password feature jaldi aa raha hai 🙂', 'ok'); });
-
-  // mobile nav
-  const nav = $('#nav');
-  $('#navToggle').addEventListener('click', () => nav.classList.toggle('open'));
-  $$('#nav a').forEach((a) => a.addEventListener('click', () => nav.classList.remove('open')));
-
-  // show / hide password
-  $$('.toggle-pass').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const input = $('input', btn.parentElement);
-      const show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      $('ion-icon', btn).setAttribute('name', show ? 'eye-off-outline' : 'eye-outline');
+  // bear reacts to fields: data-role="email" => follows text, data-role="password" => covers eyes
+  $$('input[data-role]').forEach((inp) => {
+    const role = inp.dataset.role;
+    inp.addEventListener('focus', () => {
+      if (role === 'password') {
+        setBool('isChecking', false);
+        setBool('isHandsUp', inp.type === 'password');
+      } else {
+        setBool('isHandsUp', false);
+        setBool('isChecking', true);
+        setNum('numLook', Math.min(100, inp.value.length * 3.5));
+      }
+    });
+    inp.addEventListener('input', () => {
+      if (role !== 'password') {
+        setBool('isHandsUp', false);
+        setBool('isChecking', true);
+        setNum('numLook', Math.min(100, inp.value.length * 3.5));
+      }
+      inp.closest('.field').classList.remove('invalid');
+    });
+    inp.addEventListener('blur', () => {
+      setBool('isChecking', false);
+      setBool('isHandsUp', false);
     });
   });
 
-  // password strength
-  const strength = $('#strength');
-  $('#regPass').addEventListener('input', (e) => {
-    const v = e.target.value;
-    let s = 0;
-    if (v.length >= 8) s++;
-    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
-    if (/\d/.test(v)) s++;
-    if (/[^A-Za-z0-9]/.test(v) || v.length >= 12) s++;
-    if (!v) s = 0;
-    strength.dataset.s = s;
-    $('#strengthText').textContent = ['', 'Weak', 'Okay', 'Good', 'Strong'][s];
+  // show / hide password (hands go down when visible)
+  $$('.eye').forEach((b) => {
+    b.addEventListener('mousedown', (e) => e.preventDefault()); // focus na jaye
+    b.addEventListener('click', () => {
+      const inp = $('input', b.parentElement);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      b.textContent = show ? '🙈' : '👁️';
+      setBool('isHandsUp', !show && document.activeElement === inp);
+      inp.focus();
+      if (show) { setBool('isHandsUp', false); setBool('isChecking', true); setNum('numLook', 30); }
+    });
   });
 
-  // ---------- API ----------
-  async function api(url, body) {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      credentials: 'same-origin',
-    });
+  // ---------- tabs ----------
+  const tabs = $('.tabs');
+  const forms = { login: $('#loginForm'), register: $('#registerForm') };
+  function go(which) {
+    tabs.classList.toggle('reg', which === 'register');
+    $('#tabLogin').classList.toggle('active', which === 'login');
+    $('#tabRegister').classList.toggle('active', which === 'register');
+    forms.login.classList.toggle('show', which === 'login');
+    forms.register.classList.toggle('show', which === 'register');
+    $$('.msg').forEach((m) => (m.textContent = ''));
+    $$('.field.invalid').forEach((f) => f.classList.remove('invalid'));
+  }
+  $('#tabLogin').addEventListener('click', () => go('login'));
+  $('#tabRegister').addEventListener('click', () => go('register'));
+  $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.go); }));
+  $('#forgot').addEventListener('click', (e) => { e.preventDefault(); toast('Forgot password feature jaldi aa raha hai 🙂'); });
+  $('#topLink').addEventListener('click', (e) => { e.preventDefault(); toast('Help: hello@example.com par mail karo 📧'); });
+
+  // ---------- submit ----------
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const card = $('#card');
+
+  function fail(form, msgEl, text, field) {
+    msgEl.className = 'msg';
+    msgEl.textContent = text;
+    if (field) form.elements[field].closest('.field').classList.add('invalid');
+    fire('trigFail');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  }
+
+  async function post(url, body) {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'Kuch galat ho gaya. Dobara try karo.');
     return data;
   }
 
-  function handleSubmit(form, errEl, validate, send, successMsg) {
+  function wire(form, msgEl, validate, send, okText) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      errEl.textContent = '';
-      $$('.input-box', form).forEach((b) => b.classList.remove('invalid'));
-      const msg = validate(form);
-      if (msg) {
-        errEl.textContent = msg.text;
-        if (msg.field) $(`[name="${msg.field}"]`, form).closest('.input-box')?.classList.add('invalid');
-        return;
-      }
-      const btn = $('button[type="submit"]', form);
+      msgEl.textContent = '';
+      $$('.field', form).forEach((f) => f.classList.remove('invalid'));
+      document.activeElement && document.activeElement.blur();
+      const v = validate(form.elements);
+      if (v) return fail(form, msgEl, v.text, v.field);
+      const btn = $('.btn', form);
       btn.classList.add('loading');
       try {
-        await send(new FormData(form));
-        toast(successMsg, 'ok');
-        setTimeout(() => (location.href = '/dashboard'), 600);
+        await send(form.elements);
+        msgEl.className = 'msg ok';
+        msgEl.textContent = okText;
+        fire('trigSuccess');
+        setTimeout(() => (location.href = '/dashboard'), 1700);
       } catch (err) {
-        errEl.textContent = err.message;
         btn.classList.remove('loading');
+        fail(form, msgEl, err.message);
       }
     });
   }
 
-  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  handleSubmit(
-    $('#loginForm'), $('#loginError'),
+  wire(forms.login, $('#loginMsg'),
     (f) => {
       if (!emailRe.test(f.email.value.trim())) return { text: 'Valid email daalo.', field: 'email' };
       if (!f.password.value) return { text: 'Password daalo.', field: 'password' };
     },
-    (fd) => api('/api/login', { email: fd.get('email'), password: fd.get('password'), remember: fd.get('remember') === 'on' }),
-    'Login successful! Redirecting…'
-  );
+    (f) => post('/api/login', { email: f.email.value, password: f.password.value, remember: f.remember.checked }),
+    'Login successful! 🎉');
 
-  handleSubmit(
-    $('#registerForm'), $('#registerError'),
+  wire(forms.register, $('#registerMsg'),
     (f) => {
       if (f.name.value.trim().length < 2) return { text: 'Apna naam daalo.', field: 'name' };
       if (!emailRe.test(f.email.value.trim())) return { text: 'Valid email daalo.', field: 'email' };
       if (f.password.value.length < 8) return { text: 'Password kam se kam 8 characters ka ho.', field: 'password' };
       if (!f.terms.checked) return { text: 'Terms & conditions accept karo.' };
     },
-    (fd) => api('/api/register', { name: fd.get('name'), email: fd.get('email'), password: fd.get('password') }),
-    'Account ban gaya! Welcome 🎉'
-  );
+    (f) => post('/api/register', { name: f.name.value, email: f.email.value, password: f.password.value }),
+    'Account ban gaya! Welcome 🎉');
 
-  // already logged in? nav button -> Dashboard
-  fetch('/api/me', { credentials: 'same-origin' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d && d.user) {
-        loggedIn = true;
-        openBtn.textContent = 'Dashboard';
-        $('#heroRegister').textContent = 'Go to Dashboard';
-      }
-    })
-    .catch(() => {});
+  // pehle se login hai to seedha dashboard
+  fetch('/api/me', { credentials: 'same-origin' }).then((r) => { if (r.ok) location.replace('/dashboard'); }).catch(() => {});
 })();
